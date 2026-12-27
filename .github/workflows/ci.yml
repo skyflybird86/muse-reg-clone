@@ -1,0 +1,78 @@
+name: 部署检查
+
+# 每次 push 跑一遍基础校验：语法、路由、端点一致性
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 安装依赖
+        run: pip install -q -r requirements.txt
+
+      - name: 语法检查
+        run: |
+          python -m py_compile backend/app/*.py
+          node --check backend/static/app.js
+
+      - name: 应用自检
+        run: |
+          python - <<'PY'
+          import sys, os
+          sys.path.insert(0, "backend")
+          os.environ["UPSTREAM_MODE"] = "sim"
+          os.environ["DB_PATH"] = "/tmp/ci.db"
+          from app.main import app
+          paths = {getattr(r, "path", "") for r in app.routes}
+          required = [
+              "/", "/api/state", "/api/health", "/api/config", "/api/notice",
+              "/api/task/verify", "/api/follow/start", "/api/follow/confirm",
+              "/api/slot/claim", "/api/cancel", "/api/send", "/api/verify",
+              "/api/waitlist/send", "/api/waitlist/verify", "/api/invite/submit",
+          ]
+          missing = [p for p in required if p not in paths]
+          if missing:
+              print("缺失路由:", missing); sys.exit(1)
+          print(f"路由检查通过（{len(paths)} 条）")
+          PY
+
+      - name: 配置模板检查
+        run: |
+          python - <<'PY'
+          import re, sys, pathlib
+          html = pathlib.Path("backend/static/index.html").read_text(encoding="utf-8")
+          js = pathlib.Path("backend/static/app.js").read_text(encoding="utf-8")
+          used = set(re.findall(r"\$\('([^']+)'\)", js))
+          have = set(re.findall(r'id="([^"]+)"', html))
+          missing = sorted(used - have)
+          if missing:
+              print("JS 引用了不存在的元素:", missing); sys.exit(1)
+          print(f"前后端 id 一致性通过（{len(used)} 个引用）")
+          # 不应残留原站账号
+          for f in pathlib.Path(".").rglob("*"):
+              if f.is_file() and f.suffix in {".py",".js",".html",".css"} and ".venv" not in str(f):
+                  t = f.read_text(encoding="utf-8", errors="ignore")
+                  if "chenpuqi1" in t:
+                      print(f"残留原站账号: {f}"); sys.exit(1)
+          print("无原站账号残留")
+          PY
+
+      - name: Docker 构建验证
+        run: |
+          docker build -t muse-reg-ci .
+          docker rm -f muse-reg-ci-test || true
+          docker run -d --name muse-reg-ci-test -p 8099:8000 \
+            -e UPSTREAM_MODE=sim -e X_HANDLE=panguncleTAI muse-reg-ci
+          sleep 8
+          curl -sf http://127.0.0.1:8099/api/health | head -c 300
+          docker rm -f muse-reg-ci-test
