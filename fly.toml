@@ -48,7 +48,7 @@ processes = {}
     grace_period = "10s"
     interval = "30s"
     method = "GET"
-    path = "/api/health"
+    path = "/api/ping"
     timeout = "8s"
 
 # 常用命令：

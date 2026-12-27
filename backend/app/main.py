@@ -83,9 +83,22 @@ async def api_state() -> JSONResponse:
     return JSONResponse(pool.state())
 
 
+@app.get("/api/ping")
+async def api_ping() -> JSONResponse:
+    """轻量存活探针 —— 不触碰上游，毫秒级返回。
+
+    给 Render / Fly 等平台的健康检查用。如果用 /api/health，
+    每次探测都要连带请求上游，慢且可能拖垮探测。
+    """
+    return JSONResponse({"ok": True, "service": "muse-reg"})
+
+
 @app.get("/api/health")
 async def api_health() -> JSONResponse:
-    """健康检查：本地服务 + 上游连通性。"""
+    """完整健康检查：本地状态 + 上游连通性。
+
+    人工排查用（返回上游通道占用情况），不是给平台探测用的。
+    """
     up = get_upstream()
     try:
         up_state = await up.health()

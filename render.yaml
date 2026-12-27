@@ -19,7 +19,7 @@ services:
     region: singapore
     dockerfilePath: ./Dockerfile
     dockerContext: .
-    healthCheckPath: /api/health
+    healthCheckPath: /api/ping
     envVars:
       - key: UPSTREAM_MODE
         value: relay

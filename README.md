@@ -7,19 +7,41 @@
 
 ---
 
-## 一键上线（3 步，10 分钟）
+## 一键上线（Render，10 分钟）
 
-1. 点上面 **Deploy to Render** 按钮（或 Render Dashboard → New → Blueprint → 选 `skyflybird86/muse-reg-clone`）
-2. Render 会读仓库里的 `render.yaml` 自动配置，不用填任何东西
-3. 部署完成拿到 `https://muse-reg-xxxx.onrender.com`
+1. 点上面 **Deploy to Render** 按钮
+   （或 Render Dashboard → New → Blueprint → 选 `skyflybird86/muse-reg-clone` → Apply）
+2. Render 自动读仓库里的 `render.yaml`，**不用填任何字段**
+3. 完成，拿到 `https://muse-reg-xxxx.onrender.com`
 
-**改关注账号**：在 Render 的 Environment 里改 `X_HANDLE` / `X_DISPLAY`，保存即自动重新部署。
+### 上线后要改的
 
-> ⚠️ 免费版有两个限制要知道：
-> - **15 分钟无访问会休眠**，首个请求冷启动约 1 分钟（对注册站无影响，用户填邮箱时正好预热）
-> - **磁盘是临时的**，重启后 SQLite 数据清空（注册记录/邀请码池会丢，核心功能不受影响）
->
-> 想要持久化 + 不休眠，见下面的 [Oracle Cloud 方案](#方案对比)。
+| 要改什么 | 在哪改 |
+|---|---|
+| 关注账号 | Environment → `X_HANDLE` / `X_DISPLAY` → Save（自动重新部署）|
+| 上游模式 | Environment → `UPSTREAM_MODE`（`relay` / `browser` / `http`）|
+| 公告 / 广告位 | Environment → `NOTICE_TEXT` / `AD_LEFT_TEXT` 等 |
+| 自己的域名 | Settings → Custom Domains |
+
+改完 Environment 保存即自动重新部署，**不需要重新构建**。
+
+### 免费版的两个限制
+
+| 限制 | 影响 | 应对 |
+|---|---|---|
+| 15 分钟无访问会休眠，首个请求冷启动约 1 分钟 | 用户第一次打开会等一下 | 正常，注册流程本来就要填邮箱，冷启动时间正好被覆盖 |
+| 磁盘临时，重启后 SQLite 清空 | 注册记录 / 邀请码池丢失 | 核心功能不受影响（会话是临时的，用户重走一遍即可）；要持久化见下方 Oracle |
+
+> 想彻底摆脱这两个限制 → 用 Oracle Cloud（永久免费、不休眠、200GB 持久盘），
+> 见 [`deploy/ORACLE.md`](deploy/ORACLE.md)。
+
+### 部署完自检
+
+```bash
+curl https://muse-reg-xxxx.onrender.com/api/health
+```
+
+看到 `"upstream": {"ok": true, ...}` 就说明上游通了。
 
 ---
 

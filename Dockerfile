@@ -24,7 +24,7 @@ EXPOSE 8000
 
 HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \
     CMD python -c "import urllib.request,os,sys; \
-u='http://127.0.0.1:'+os.environ.get('PORT','8000')+'/api/health'; \
+u='http://127.0.0.1:'+os.environ.get('PORT','8000')+'/api/ping'; \
 sys.exit(0 if urllib.request.urlopen(u,timeout=8).status==200 else 1)"
 
 CMD ["sh", "-c", "python -m uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --app-dir backend"]
