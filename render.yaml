@@ -1,0 +1,43 @@
+# Render Blueprint —— 从 GitHub 一键部署
+#
+# 两种用法：
+#   1) 一键按钮（README 里的 Deploy to Render 按钮）
+#   2) 手动：Render Dashboard → New → Blueprint → 选本仓库 → Apply
+#
+# 免费版限制（重要）：
+#   · 15 分钟无入站流量会休眠，首个请求冷启动约 1 分钟
+#   · 本地文件系统是临时的：重启/休眠/重新部署后 SQLite 数据会丢
+#   → 需要持久化请加 disk（需付费实例）或改用 Oracle Cloud
+#
+# 若要持久化，把下面 disk 一段打开，并改 plan: starter
+
+services:
+  - type: web
+    name: muse-reg
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: UPSTREAM_MODE
+        value: relay
+      - key: RELAY_BASE
+        value: https://muse.youbangai.cv/reg
+      - key: X_HANDLE
+        value: punguncleTAI
+      - key: X_DISPLAY
+        value: "@panguncleTAI"
+      - key: SITE_NAME
+        value: Muse 注册
+      - key: DB_PATH
+        value: /app/data/muse.db
+      - key: PORT
+        value: 8000
+
+    # ── 需要持久化时启用下面这段，并把 plan 改成 starter ──
+    # disk:
+    #   name: muse-data
+    #   mountPath: /app/data
+    #   sizeGB: 1

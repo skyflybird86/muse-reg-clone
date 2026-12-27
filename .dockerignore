@@ -1,0 +1,25 @@
+# 构建时不需要的东西 —— 排除后 Render/Docker 构建会快 10 倍以上
+.venv/
+venv/
+env/
+data/
+*.db
+*.db-shm
+*.db-wal
+.git/
+.gitignore
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.DS_Store
+*.log
+deploy/
+README.md
+.env
+.env.*
+!.env.example
+fly.toml
+render.yaml

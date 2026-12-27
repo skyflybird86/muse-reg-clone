@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muse 注册</title>
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 顶部 -->
+  <div class="top">
+    <div>
+      <h1><span class="dot"></span><span id="siteName">Muse 注册</span></h1>
+      <p class="sub">Muse 注册通道 · 关注 <span id="xHandleInline">@panguncleTAI</span> 后即可使用</p>
+    </div>
+    <div class="stats">
+      <div class="pill"><b id="statFree">0</b> 空闲</div>
+      <div class="pill"><b id="statTotal">0</b> 通道</div>
+      <div class="pill success"><b id="statSuccess">0</b> 成功</div>
+      <a class="pill link" id="xFollowTop" href="#" target="_blank" rel="noopener">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        关注 <span id="xHandleTop">@panguncleTAI</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- 公告条 -->
+  <div class="notice-bar" id="noticeBar" hidden>
+    <span id="noticeText"></span>
+    <a id="noticeLink" class="notice-link" href="#" target="_blank" rel="noopener" hidden></a>
+  </div>
+
+  <!-- 广告位 -->
+  <div class="ad-row" id="adRow" hidden>
+    <a class="ad-box" id="adLeft" href="#" target="_blank" rel="noopener" hidden></a>
+    <a class="ad-box" id="adRight" href="#" target="_blank" rel="noopener" hidden></a>
+  </div>
+
+  <div class="layout">
+
+    <!-- 左：主流程 -->
+    <div class="card main">
+      <div class="card-head">
+        <div class="card-title">注册通道</div>
+        <div class="steps">
+          <div class="step on" id="p1"><i>1</i><span>帖子</span></div>
+          <div class="step" id="p2"><i>2</i><span>关注</span></div>
+          <div class="step" id="p3"><i>3</i><span>邮箱</span></div>
+        </div>
+      </div>
+
+      <div class="step-meta">
+        步骤 <b id="stepNow">1</b>，共 3 步 · 完成 <b id="stepDone">0</b>/3
+      </div>
+
+      <div id="msgBox" class="msg" hidden></div>
+
+      <!-- 步骤 1：帖子链接 -->
+      <section id="stepTask">
+        <h3 class="sec-title">粘贴帖子链接</h3>
+        <p class="sec-desc" id="taskDesc">
+          打开帖子，点击“分享”，然后复制链接粘贴到这里
+        </p>
+        <div class="row">
+          <input type="text" id="taskLink" class="input" placeholder="https://x.com/…/status/…" autocomplete="off">
+          <a class="btn ghost" id="followTaskBtn" href="#" target="_blank" rel="noopener">打开帖子 ↗</a>
+        </div>
+        <button class="btn primary block" id="taskBtn">验证并继续</button>
+      </section>
+
+      <!-- 步骤 2：关注 -->
+      <section id="stepFollow" hidden>
+        <h3 class="sec-title" id="followTitle">关注 @panguncleTAI</h3>
+        <p class="sec-desc">关注站长 X 账号，关注后回来点击「我已关注，继续」</p>
+        <div class="row">
+          <a class="btn ghost" id="followXBtn" href="#" target="_blank" rel="noopener">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            去关注 <span id="xHandleFollow">@panguncleTAI</span> ↗
+          </a>
+          <button class="btn primary" id="followDoneBtn">我已关注，继续</button>
+        </div>
+        <div class="hint" id="followHint" hidden></div>
+      </section>
+
+      <!-- 步骤 3：邮箱 -->
+      <section id="stepEmail" hidden>
+        <h3 class="sec-title">全新邮箱注册</h3>
+        <p class="sec-desc">支持 Gmail / 163 / 126 / QQ / Outlook / Hotmail / iCloud 邮箱</p>
+        <div class="row">
+          <input type="email" id="email" class="input" placeholder="邮箱" autocomplete="off">
+          <button class="btn primary" id="sendBtn">发送验证码</button>
+        </div>
+      </section>
+
+      <!-- 验证码 -->
+      <section id="stepOtp" hidden>
+        <h3 class="sec-title">输入验证码</h3>
+        <p class="sec-desc">验证码已发送至 <b id="sentTo">—</b> · 剩余 <b id="timer">0 秒</b></p>
+        <div class="row">
+          <input type="text" id="otp" class="input otp" placeholder="6 位验证码" maxlength="6" inputmode="numeric" autocomplete="one-time-code">
+          <button class="btn primary" id="verifyBtn">提交验证码</button>
+        </div>
+        <div class="row">
+          <button class="btn ghost sm" id="resendBtn">重新发送验证码</button>
+          <button class="btn ghost sm" id="otpBackBtn">重新填写</button>
+        </div>
+      </section>
+
+      <!-- 结果 -->
+      <section id="stepResult" hidden>
+        <h3 class="sec-title" id="resultTitle">注册结果</h3>
+        <div id="resultMsg" class="result-msg"></div>
+        <div id="resultRows" class="result-rows"></div>
+        <div class="row">
+          <button class="btn ghost" id="shareBtn" hidden>分享喜悦</button>
+          <button class="btn primary" id="againBtn">继续注册下一个</button>
+        </div>
+      </section>
+
+      <!-- 等候区激活 -->
+      <div class="divider"></div>
+
+      <section class="waitlist" id="wlCard">
+        <div class="wl-head">
+          <div>
+            <h3 class="sec-title">等候区激活</h3>
+            <p class="sec-desc">仅限已在 App 加入 Muse 等候区的邮箱</p>
+          </div>
+          <div class="steps sm">
+            <div class="step on" id="wlp1"><i>1</i><span>帖子</span></div>
+            <div class="step" id="wlp2"><i>2</i><span>激活</span></div>
+          </div>
+        </div>
+        <div class="step-meta">步骤 <b id="wlStepNow">1</b>，共 2 步 · 完成 <b id="wlStepDone">0</b>/2</div>
+
+        <div id="wlMsg" class="msg" hidden></div>
+
+        <div id="wlStep1">
+          <div class="row">
+            <input type="text" id="wlTaskLink" class="input" placeholder="https://x.com/…/status/…" autocomplete="off">
+            <button class="btn primary" id="wlLinkBtn">验证并继续</button>
+          </div>
+        </div>
+
+        <div id="wlStep2" hidden>
+          <p class="sec-desc">输入已在 App 加入 Muse 等候区的邮箱，通过邮箱验证码登录并激活</p>
+          <div class="row">
+            <input type="email" id="wlEmail" class="input" placeholder="等候区邮箱" autocomplete="off">
+            <button class="btn primary" id="wlSendBtn">发送验证码</button>
+          </div>
+          <div id="wlOtpBox" hidden>
+            <div class="row">
+              <input type="text" id="wlOtp" class="input otp" placeholder="6 位验证码" maxlength="6" inputmode="numeric">
+              <button class="btn primary" id="wlVerifyBtn">激活等候区账号</button>
+            </div>
+          </div>
+          <div id="wlResultBox" class="result-msg ok" hidden></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 右：侧栏 -->
+    <aside class="side">
+      <div class="card">
+        <div class="card-title">通道状态</div>
+        <div class="side-stats">
+          <div><b id="sideFree">0</b><span>空闲</span></div>
+          <div><b id="sideTotal">0</b><span>总数</span></div>
+        </div>
+        <div class="slots" id="slots"></div>
+        <div class="legend">
+          <span><i class="sw idle"></i>空闲</span>
+          <span><i class="sw email"></i>填邮箱</span>
+          <span><i class="sw processing"></i>处理中</span>
+          <span><i class="sw waiting_otp"></i>等验证码</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">提交邀请码</div>
+        <p class="sec-desc">激活后回传你新获得的邀请码，帮助下一位继续</p>
+        <input type="text" id="inviteInput" class="input" placeholder="粘贴你的邀请码" autocomplete="off">
+        <button class="btn ghost block" id="inviteSubmit">提交邀请码</button>
+        <div id="inviteMsg" class="msg" hidden></div>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="foot">
+    <span id="footX">关注 @panguncleTAI</span> · 本站仅供学习交流 · 请遵守 Muse 与 X 的使用条款
+  </footer>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
