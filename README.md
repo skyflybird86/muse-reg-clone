@@ -3,6 +3,24 @@
 复刻 `muse.youbangai.cv/reg` 的功能，服务端对接原站同一套上游，
 **关注目标换成你自己的 X 账号（默认 `@panguncleTAI`）**。
 
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/skyflybird86/muse-reg-clone)
+
+---
+
+## 一键上线（3 步，10 分钟）
+
+1. 点上面 **Deploy to Render** 按钮（或 Render Dashboard → New → Blueprint → 选 `skyflybird86/muse-reg-clone`）
+2. Render 会读仓库里的 `render.yaml` 自动配置，不用填任何东西
+3. 部署完成拿到 `https://muse-reg-xxxx.onrender.com`
+
+**改关注账号**：在 Render 的 Environment 里改 `X_HANDLE` / `X_DISPLAY`，保存即自动重新部署。
+
+> ⚠️ 免费版有两个限制要知道：
+> - **15 分钟无访问会休眠**，首个请求冷启动约 1 分钟（对注册站无影响，用户填邮箱时正好预热）
+> - **磁盘是临时的**，重启后 SQLite 数据清空（注册记录/邀请码池会丢，核心功能不受影响）
+>
+> 想要持久化 + 不休眠，见下面的 [Oracle Cloud 方案](#方案对比)。
+
 ---
 
 ## 快速开始
